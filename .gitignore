@@ -1,5 +1,6 @@
 # OS
 .DS_Store
+.meta4-build-cache.json
 
 # Official ISO images dropped into the repo root (large binaries, not for VCS)
 *.iso

@@ -32,7 +32,18 @@ jobs:
           gh run list --branch ${{ github.ref_name }} --json databaseId --jq '.[].databaseId' --limit 500 | Select-Object -Skip 10 | ForEach-Object { gh run delete $_ }
         shell: powershell
 
+      # The KB -> build cache lives in the Actions cache, not in the repo. Restore the most
+      # recent one and let the action save this run's copy under its own key at the end.
+      - name: Build cache
+        uses: actions/cache@v4
+        with:
+          path: .meta4-build-cache.json
+          key: meta4-build-cache-${{ github.run_id }}
+          restore-keys: |
+            meta4-build-cache-
+
       - name: Run Update-Meta4.ps1
+        id: meta4
         run: |
           .\Update-Meta4.ps1
         shell: powershell
@@ -46,6 +57,13 @@ jobs:
             echo "changed=true" >> $env:GITHUB_OUTPUT
           } else {
             echo "changed=false" >> $env:GITHUB_OUTPUT
+          }
+          # A README-only change repairs a build version a release-day run missed.
+          # It is still committed, but it must not cut a tag or trigger an ISO build.
+          if (git diff --name-only -- Scripts/) {
+            echo "scripts=true" >> $env:GITHUB_OUTPUT
+          } else {
+            echo "scripts=false" >> $env:GITHUB_OUTPUT
           }
         shell: powershell
 
@@ -66,15 +84,40 @@ jobs:
             $prev = $today.AddMonths(-1)
             $base = "v$($prev.Year).$($prev.Month)d"
           }
-          # Check existing tags for this period to determine suffix
-          git fetch --tags 2>$null
-          $existing = git tag -l "$base*" | Sort-Object -Descending
-          if (-not $existing -or $existing[0] -eq $base) {
-            $tag = $base
-          } else {
-            $last = $existing[0]
-            if ($last -match "${base}_(\d+)$") { $next = [int]$matches[1] + 1; $tag = "${base}_$next" }
-            else { $tag = "${base}_2" }
+          # A fallback release goes back to an older build because a withdrawn update 404'd,
+          # so it reuses the previous tag instead of opening a new cycle tag.
+          $fallback = '${{ steps.meta4.outputs.fallback }}' -eq 'true'
+          $suffix   = '${{ steps.meta4.outputs.fallback_suffix }}'
+          $tag = $null
+          if ($fallback) {
+            $ErrorActionPreference = 'Continue'
+            $lastTag = git describe --tags --abbrev=0 --match 'v*' HEAD 2>$null
+            $ErrorActionPreference = 'Stop'
+            if ($lastTag) {
+              $baseTag = $lastTag -replace '_fallback.*$', ''
+              $tagBase = "${baseTag}_fallback"
+              if ($suffix) { $tagBase = "${tagBase}_$suffix" }
+              $tag = $tagBase
+              $n = 2
+              while (git tag -l $tag) { $tag = "${tagBase}_$n"; $n++ }
+            }
+          }
+          if (-not $tag) {
+            # Check existing tags for this period to determine suffix
+            # git writes its summary ("From https://...") to stderr whenever the fetch has
+            # anything to report, and the runner's $ErrorActionPreference='Stop' turns native
+            # stderr into a terminating NativeCommandError. Keep it non-terminating here.
+            $ErrorActionPreference = 'Continue'
+            git fetch --tags --quiet 2>$null
+            $ErrorActionPreference = 'Stop'
+            $existing = git tag -l "$base*" | Sort-Object -Descending
+            if (-not $existing -or $existing[0] -eq $base) {
+              $tag = $base
+            } else {
+              $last = $existing[0]
+              if ($last -match "${base}_(\d+)$") { $next = [int]$matches[1] + 1; $tag = "${base}_$next" }
+              else { $tag = "${base}_2" }
+            }
           }
           Write-Host "Release tag: $tag"
           echo "tag=$tag" >> $env:GITHUB_OUTPUT
@@ -91,7 +134,7 @@ jobs:
         shell: powershell
 
       - name: Tag & Release
-        if: steps.git-check.outputs.changed == 'true' && steps.tag-name.outputs.tag != ''
+        if: steps.git-check.outputs.scripts == 'true' && steps.tag-name.outputs.tag != ''
         run: |
           $tag = "${{ steps.tag-name.outputs.tag }}"
           git tag $tag
@@ -102,7 +145,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Trigger win_iso_build
-        if: steps.git-check.outputs.changed == 'true' && steps.tag-name.outputs.tag != ''
+        if: steps.git-check.outputs.scripts == 'true' && steps.tag-name.outputs.tag != ''
         env:
           GH_TOKEN: ${{ secrets.BUILD_TRIGGER_PAT }}
         run: |

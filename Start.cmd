@@ -178,7 +178,7 @@ if exist "%~dp0%ISODir%\sources\install.esd" (
     echo.
     %zh%echo [3/4] 转换 ESD 为 WIM
     %en%echo [3/4] Converting ESD to WIM...
-    for /f "tokens=2 delims=: " %%# in ('"%dism%" /English /Get-WimInfo /WimFile:"%~dp0%ISODir%\sources\install.esd" ^| find /i "Index"') do (
+    for /f "tokens=2 delims=: " %%# in ('call "%dism%" /English /Get-WimInfo /WimFile:"%~dp0%ISODir%\sources\install.esd" ^| find /i "Index"') do (
         set imgcount=%%#
     )
     if exist "%~dp0%ISODir%\sources\install.wim" del /f /q "%~dp0%ISODir%\sources\install.wim"
@@ -232,20 +232,6 @@ if "%build%"=="26100" if defined isServer (
     set "metaFile=Scripts\script_server_%build%_%arch%.meta4"
 )
 
-set "apply26h2="
-for /f "tokens=2 delims==" %%i in ('findstr /b "apply26h2" W10UI.ini') do set "apply26h2=%%i"
-set "skipkb="
-for /f "tokens=2 delims==" %%i in ('findstr /b "SkipKB" W10UI.ini') do set "skipkb=%%i"
-if "%build%"=="26100" if not defined isServer (
-    if "%apply26h2%"=="1" (
-        if exist "%patchDir%\*kb5054156*" del /f /q "%patchDir%\*kb5054156*"
-    ) else (
-        echo.
-%zh%        echo 默认保持 24H2 基线（启用包按 SkipKB 排除）。清空 SkipKB 后：apply26h2=1 升 26H2，否则按 25H2。
-%en%        echo Keeping 24H2 baseline by default (enablement packages excluded per SkipKB). Clear SkipKB to control 25H2/26H2 via apply26h2.
-    )
-)
-
 if not exist "%metaFile%" goto :NOT_SUPPORT
 
 echo.
@@ -255,7 +241,7 @@ echo.
 %en%echo Build: %build%   Arch: %arch%   Lang: %lang%
 %zh%echo 正在下载补丁…
 %en%echo Patches Downloading...
-call :ARIA2_DL "%metaFile%"
+call :ARIA2_DL_RETRY "%metaFile%"
 if %ERRORLEVEL% GTR 0 (
     call :DOWNLOAD_ERROR
     exit /b 1
@@ -270,29 +256,30 @@ rem === Download .NET Framework patches ===
 if "%build%" geq "19041" if "%build%" leq "22000" (
     if "%netfx481%" equ "1" (
         if exist "Scripts\netfx4.8.1\script_netfx4.8.1_%build%_%arch%.meta4" (
-            call :ARIA2_DL "Scripts\netfx4.8.1\script_netfx4.8.1_%build%_%arch%.meta4" neutral
-            if "%lang%" neq "en-US" call :ARIA2_DL "Scripts\netfx4.8.1\script_netfx4.8.1_%build%_%arch%.meta4" "%lang%"
+            call :ARIA2_DL_RETRY "Scripts\netfx4.8.1\script_netfx4.8.1_%build%_%arch%.meta4" neutral
+            if "%lang%" neq "en-US" call :ARIA2_DL_RETRY "Scripts\netfx4.8.1\script_netfx4.8.1_%build%_%arch%.meta4" "%lang%"
         ) else if exist "Scripts\netfx4.8\script_netfx4.8_%build%_%arch%.meta4" (
-            call :ARIA2_DL "Scripts\netfx4.8\script_netfx4.8_%build%_%arch%.meta4" neutral
+            call :ARIA2_DL_RETRY "Scripts\netfx4.8\script_netfx4.8_%build%_%arch%.meta4" neutral
         )
     ) else if "%netfx481%" neq "1" if exist "Scripts\netfx4.8\script_netfx4.8_%build%_%arch%.meta4" (
-        call :ARIA2_DL "Scripts\netfx4.8\script_netfx4.8_%build%_%arch%.meta4" neutral
+        call :ARIA2_DL_RETRY "Scripts\netfx4.8\script_netfx4.8_%build%_%arch%.meta4" neutral
     )
 )
 
 if "%build%" geq "14393" if "%build%" leq "17763" (
     if exist "Scripts\netfx4.8\script_netfx4.8_%build%_%arch%.meta4" (
-        call :ARIA2_DL "Scripts\netfx4.8\script_netfx4.8_%build%_%arch%.meta4" neutral
-        if "%lang%" neq "en-US" call :ARIA2_DL "Scripts\netfx4.8\script_netfx4.8_%build%_%arch%.meta4" "%lang%"
+        call :ARIA2_DL_RETRY "Scripts\netfx4.8\script_netfx4.8_%build%_%arch%.meta4" neutral
+        if "%lang%" neq "en-US" call :ARIA2_DL_RETRY "Scripts\netfx4.8\script_netfx4.8_%build%_%arch%.meta4" "%lang%"
     )
 )
 
-if not "%apply26h2%"=="1" if exist "%patchDir%\*kb5121794*" del /f /q "%patchDir%\*kb5121794*"
-
+rem SkipKB: drop these KB numbers from the patch folder after download / 下载后丢弃这些 KB 号
+set "skipkb="
+for /f "tokens=2 delims==" %%i in ('findstr /b "SkipKB" W10UI.ini') do set "skipkb=%%i"
 if defined skipkb (
     echo.
-%zh%    echo 已按 SkipKB 排除补丁：%skipkb%
-%en%    echo Excluded patches per SkipKB: %skipkb%
+    %zh%echo 已按 SkipKB 排除补丁：%skipkb%
+    %en%echo Excluded patches per SkipKB: %skipkb%
     for %%K in (%skipkb%) do (
         if exist "%patchDir%\*kb%%K*" del /f /q "%patchDir%\*kb%%K*"
     )
@@ -309,6 +296,23 @@ goto :EXIT
 chcp %oldchcp% >nul
 call W10UI.cmd
 goto :EXIT
+
+:ARIA2_DL_RETRY
+rem %1 = meta4 路径 / meta4 path
+rem %2 = metalink 语言(可选)/ language (optional)
+rem Retry up to 5 attempts. Clear downloaded patches between attempts so that
+rem aria2 -c does not skip files that failed SHA-1 verification.
+set /a dlretry=0
+:ARIA2_DL_RETRY_LOOP
+set /a dlretry+=1
+if !dlretry! GTR 5 exit /b 1
+call :ARIA2_DL "%~1" %2
+if %ERRORLEVEL% EQU 0 exit /b 0
+if !dlretry! GEQ 5 exit /b 1
+%zh%echo 下载失败（第 !dlretry! 次/共 5 次），清除补丁文件后重试…
+%en%echo Download failed (attempt !dlretry!/5), clearing patches and retrying...
+del /q "%patchDir%\*.msu" "%patchDir%\*.cab" "%patchDir%\*.msu.aria2" "%patchDir%\*.cab.aria2" 2>nul
+goto :ARIA2_DL_RETRY_LOOP
 
 :ARIA2_DL
 rem %1 = meta4 路径 / meta4 path

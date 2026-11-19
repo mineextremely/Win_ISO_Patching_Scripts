@@ -4,28 +4,24 @@
 		<hash type="sha-1">953449672073f8fb99badb4cc6d5d7849b9c83e8</hash>
 		<url>https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/d8b7f92b-bd35-4b4c-96e5-46ce984b31e0/public/windows11.0-kb5043080-x64_953449672073f8fb99badb4cc6d5d7849b9c83e8.msu</url>
 	</file>
-	<file name="windows11.0-kb5054156-x64_9fd13360d2c5af23ec4f591b86f1c1db37aada37.msu">
-		<hash type="sha-1">9fd13360d2c5af23ec4f591b86f1c1db37aada37</hash>
-		<url>https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/67731ce0-1988-426a-afa3-044a032eb6c6/public/windows11.0-kb5054156-x64_9fd13360d2c5af23ec4f591b86f1c1db37aada37.msu</url>
+	<file name="windows11.0-kb5121794-x64_870a6b16d4e0e0eeeaa02b5306df5b4ecb39f563.msu">
+		<hash type="sha-1">870a6b16d4e0e0eeeaa02b5306df5b4ecb39f563</hash>
+		<url>https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/ad9dbefc-fd26-4e9f-80cf-16743b6c4faa/public/windows11.0-kb5121794-x64_870a6b16d4e0e0eeeaa02b5306df5b4ecb39f563.msu</url>
 	</file>
-	<file name="windows11.0-kb5106084-x64_ad6d6fd66268f6d99cb87cbf1865eeed51846a75.cab">
-		<hash type="sha-1">ad6d6fd66268f6d99cb87cbf1865eeed51846a75</hash>
-		<url>https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/da0ed5a7-2319-42e5-bae9-44c2498525e5/public/windows11.0-kb5106084-x64_ad6d6fd66268f6d99cb87cbf1865eeed51846a75.cab</url>
+	<file name="windows11.0-kb5127694-x64-ndp481_a1a6f6d3c61e46a77278881fc5f7245bcf09ce3f.msu">
+		<hash type="sha-1">a1a6f6d3c61e46a77278881fc5f7245bcf09ce3f</hash>
+		<url>https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/c1521a9e-28f5-4040-8a13-b8df59c3b2a8/public/windows11.0-kb5127694-x64-ndp481_a1a6f6d3c61e46a77278881fc5f7245bcf09ce3f.msu</url>
 	</file>
-	<file name="windows11.0-kb5120708-x64-ndp481_220a883ccfe787f231226d3e6af4cc37c293a611.msu">
-		<hash type="sha-1">220a883ccfe787f231226d3e6af4cc37c293a611</hash>
-		<url>https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/d825fff1-3c0a-49f0-beef-b27bf81b7c60/public/windows11.0-kb5120708-x64-ndp481_220a883ccfe787f231226d3e6af4cc37c293a611.msu</url>
+	<file name="windows11.0-kb5128977-x64_7a4e379d863250c24bcd9a454859f7daa39c0d8e.cab">
+		<hash type="sha-1">7a4e379d863250c24bcd9a454859f7daa39c0d8e</hash>
+		<url>https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/d3513275-6d0f-455b-99e7-837701bc4138/public/windows11.0-kb5128977-x64_7a4e379d863250c24bcd9a454859f7daa39c0d8e.cab</url>
 	</file>
-	<file name="windows11.0-kb5121002-x64_dc3ee80e601b05d4b88b17e5af99e9833cdc7b7a.cab">
-		<hash type="sha-1">dc3ee80e601b05d4b88b17e5af99e9833cdc7b7a</hash>
-		<url>https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/dfcf88fc-d0a1-4bfc-b71f-92a13093f4cb/public/windows11.0-kb5121002-x64_dc3ee80e601b05d4b88b17e5af99e9833cdc7b7a.cab</url>
+	<file name="windows11.0-kb5132060-x64_9e3f9f7599ce9ba0650a4c13ae9037b107749739.cab">
+		<hash type="sha-1">9e3f9f7599ce9ba0650a4c13ae9037b107749739</hash>
+		<url>https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/c341ee4a-3a56-419a-88c6-0f7f3352c4b4/public/windows11.0-kb5132060-x64_9e3f9f7599ce9ba0650a4c13ae9037b107749739.cab</url>
 	</file>
-	<file name="windows11.0-kb5121003-x64_dc58f03fef04b4c611e0db0ab3fadfb301194113.msu">
-		<hash type="sha-1">dc58f03fef04b4c611e0db0ab3fadfb301194113</hash>
-		<url>https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/dbc14d78-9837-4fb2-afbc-75d6663bf1e5/public/windows11.0-kb5121003-x64_dc58f03fef04b4c611e0db0ab3fadfb301194113.msu</url>
-	</file>
-	<file name="windows11.0-kb5121794-x64_5e20a3cce48d6611b16bdec42b07167f5456586a.msu">
-		<hash type="sha-1">5e20a3cce48d6611b16bdec42b07167f5456586a</hash>
-		<url>https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/94520a88-858f-4832-a57d-7211f6d84a4e/public/windows11.0-kb5121794-x64_5e20a3cce48d6611b16bdec42b07167f5456586a.msu</url>
+	<file name="windows11.0-kb5132061-x64_aedc878e9e078df2ec7e2cfb98dd5b21831cdbcc.msu">
+		<hash type="sha-1">aedc878e9e078df2ec7e2cfb98dd5b21831cdbcc</hash>
+		<url>https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/5775e69a-9a06-44b1-9b51-4bb89c81f212/public/windows11.0-kb5132061-x64_aedc878e9e078df2ec7e2cfb98dd5b21831cdbcc.msu</url>
 	</file>
 </metalink>

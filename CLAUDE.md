@@ -35,8 +35,8 @@ If a run is interrupted by catalog errors, restore the previous state with `git 
 
 Three top-level components plus the data files:
 
-- **`Start.cmd`** — orchestrator. Detects the ISO in the root, extracts it with the bundled `7z`, reads `sources\install.wim`/`install.esd` with `dism.exe` to determine `build`/`arch`/`lang`/server flag, normalizes the build number (see below), then downloads the matching `.meta4` via `aria2` and calls `W10UI.cmd`. Bilingual (zh-CN / English) output selected by OS UI language.
-- **`W10UI.cmd`** (~4100 lines) — the integration engine, a fork of `abbodi1406/BatUtil` W10UI (`uiv=v10.62`). Mounts the image with DISM, installs updates (LCU/SSU/.NET/DU), handles `boot.wim`/`winre.wim`, rebuilds and creates the ISO. This fork adds the custom options `ltscfix`, `nosuggapp`, `nosuggtip`, `norestorage`, `nogamebar`, `oobebypass` (applied in the `:cuinstall` region around lines 1758–1816) and the `apply26h2` enablement-package handling.
+- **`Start.cmd`** — orchestrator. Detects the ISO in the root, extracts it with the bundled `7z`, reads `sources\install.wim`/`install.esd` with `dism.exe` to determine `build`/`arch`/`lang`/server flag, normalizes the build number (see below), then downloads the matching `.meta4` via `aria2` (up to 5 attempts per metalink, clearing the patch folder between attempts) and calls `W10UI.cmd`. Bilingual (zh-CN / English) output selected by OS UI language.
+- **`W10UI.cmd`** (~4250 lines) — the integration engine, upstream's fork of `abbodi1406/BatUtil` W10UI (`uiv=v10.67`). Mounts the image with DISM, installs updates (LCU/SSU/.NET/DU), handles `boot.wim`/`winre.wim`, rebuilds and creates the ISO. The `ltscfix`, `nosuggapp`, `nosuggtip`, `norestorage`, `nogamebar`, `oobebypass` options are applied in the `:cuinstall` region around lines 1758–1816. There is no `apply26h2` switch: the 26H2 enablement package is integrated by default, and `SkipKB` is the way to opt out.
 - **`Update-Meta4.ps1`** — regenerates `Scripts/*.meta4` by scraping the Microsoft Update Catalog (search → supersedence chain → download links) cross-validated against MS Update History pages (for the README build numbers). It filters out Preview-channel updates (title `-notmatch 'Preview'`) so only mainline GA updates are selected. Run locally to test, or automatically by GitHub Actions.
 - **`Scripts/*.meta4`** — metalink4 XML files; one per `build × arch`, listing download URL + SHA-1 per update file. These are the data, not code. They are auto-committed by CI.
 
@@ -54,8 +54,7 @@ Meta4 file naming: `Scripts/script_<build>_<arch>.meta4` (arch ∈ `x64`, `x86`,
 `W10UI.ini` overrides the `W10UI.cmd` defaults (the script reads it at runtime; deleting it restores the in-script defaults). Custom flags of note:
 
 - `ltscfix=1` — provisions VP9 extensions for LTSC 2021/2024 (uses `bin\Microsoft.VP9VideoExtensions_*`).
-- `apply26h2=1` — integrates the Windows 11 26H2 enablement package (KB5121794); default `0` keeps 25H2.
-- `SkipKB=5054156,5121794` — comma-separated KB numbers deleted from `patch/` after download, so they are excluded from integration. Default excludes the 25H2 (KB5054156) and 26H2 (KB5121794) enablement packages, keeping the 24H2 baseline. Clear it to let `apply26h2` switch 25H2/26H2.
+- `SkipKB=` (*fork-only*) — comma-separated KB numbers deleted from `patch/` after download, so they never reach `W10UI.cmd`. **Empty by default**, so a 26100 image is patched as 26H2 exactly like upstream. Set `SkipKB=5121794` to drop the 26H2 enablement package and hold the 24H2 baseline; append more KBs (e.g. `5015684`) to exclude them too.
 - `netfx481=1` — include .NET Framework 4.8.1 support.
 
 ## Conventions and gotchas
