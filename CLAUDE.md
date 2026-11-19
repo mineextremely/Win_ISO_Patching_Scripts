@@ -54,7 +54,8 @@ Meta4 file naming: `Scripts/script_<build>_<arch>.meta4` (arch ∈ `x64`, `x86`,
 `W10UI.ini` overrides the `W10UI.cmd` defaults (the script reads it at runtime; deleting it restores the in-script defaults). Custom flags of note:
 
 - `ltscfix=1` — provisions VP9 extensions for LTSC 2021/2024 (uses `bin\Microsoft.VP9VideoExtensions_*`).
-- `SkipKB=` (*fork-only*) — comma-separated KB numbers deleted from `patch/` after download, so they never reach `W10UI.cmd`. **Empty by default**, so a 26100 image is patched as 26H2 exactly like upstream. Set `SkipKB=5121794` to drop the 26H2 enablement package and hold the 24H2 baseline; append more KBs (e.g. `5015684`) to exclude them too.
+- `wim2esd=0` (*fork default*, upstream `1`) — keeps `install.wim` instead of recompressing to `install.esd`; faster and less CPU-heavy, at the cost of a ~25% larger ISO.
+- `SkipKB=5054156,5121794,5015684` (*fork-only*) — comma-separated KB numbers deleted from `patch/` after download, so they never reach `W10UI.cmd`. **This fork defaults to holding the 24H2 baseline** by dropping the 25H2 (5054156) and 26H2 (5121794) enablement packages; clear it to follow upstream, which integrates 26H2 by default.
 - `netfx481=1` — include .NET Framework 4.8.1 support.
 
 ## Conventions and gotchas
@@ -65,3 +66,17 @@ Meta4 file naming: `Scripts/script_<build>_<arch>.meta4` (arch ∈ `x64`, `x86`,
 - **Bundled binaries** in `bin/` (7z, aria2, wimlib, oscdimg, PSFExtractor) are the build tools — `Start.cmd` picks `bin64\` variants on amd64/arm64 hosts. These are third-party and should not be edited.
 - **CI** (`.github/workflows/update-meta4.yml`) runs `Update-Meta4.ps1` on a schedule and on pushes touching `Scripts/`, commits meta4 + README changes, creates a versioned tag/release (`vYYYY.M[b|d][_N]`), and triggers the downstream `adavak/win_iso_build` repo.
 - `Update-Meta4.ps1` preserves "baseline"/checkpoint LCUs and language-specific `.NET` files across runs; the sweep logic that drops stale superseded MSUs is subtle — read the comments in the `# 3. Preserve old MSUs` block before touching it.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in this repo's GitHub Issues (`mineextremely/Win_ISO_Patching_Scripts`), managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default canonical labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context layout: `CONTEXT.md` at the repo root plus `docs/adr/`. See `docs/agents/domain.md`.

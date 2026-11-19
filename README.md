@@ -1,4 +1,4 @@
-﻿### Win_ISO_Patching_Scripts
+### Win_ISO_Patching_Scripts
 
 [English Readme](https://github.com/adavak/Win_ISO_Patching_Scripts/blob/master/README.md)
 
@@ -29,7 +29,7 @@
 |**wim2esd = 1**|If you do not want to generate an install.esd file to reduce space usage. This process consumes a lot of time and computer resources, and the image size is reduced by about 25%. Change it to 0|
 |**AutoStart = 1**|For multi-version images, the script will download and integrate all the images by default and start automatically. If you need to select a specific version in the image, such as only generating an integrated update image for the Professional edition. Change it to 0 (After the script is run, press 8 to select the version. You can select multiple versions. After selecting, press 0 to start.)|
 |**ltscfix = 1**|Repair the library files for LTSC 2021 & 2024 (this option will be removed after the official patch is released). If you do not want to repair. Change it to 0|
-|**SkipKB =**|Comma-separated KB numbers removed from the patch folder after download, so they never reach integration. Empty by default (upstream default: the 26H2 enablement package is integrated). Set it to 5121794 to hold a Windows 11 26100/26H2 image on the 24H2 baseline.|
+|**SkipKB = 5054156,5121794,5015684**|Comma-separated KB numbers removed from the patch folder after download, so they never reach integration. This fork defaults to dropping the 25H2/26H2 enablement packages (5054156, 5121794), so a Windows 11 26100 image stays on the 24H2 baseline. Clear it to follow upstream and integrate 26H2.|
 |**netfx481 = 1**|Support for .NET Framework 4.8.1. If you do not want to install it. Change it to 0|
 |**nosuggapp = 0**|If you want to disable the installation of third-party apps after a new installation of Windows. Change it to 1|
 |**nosuggtip = 0**|If you want to disable the useless suggestion tips and functions in Windows. Change it to 1|
